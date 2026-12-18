@@ -1,0 +1,1 @@
+{"bin":{"heddle":"bin/heddle.js"},"description":"A weaving draft engine: pattern generators, float and yarn analysis, WIF interchange, and an interactive draft editor. Zero dependencies.","engines":{"node":">=18"},"license":"MIT","name":"heddle","scripts":{"demo":"bash demo.sh","start":"node server.js","test":"node --test tests/*.test.js"},"type":"module","version":"1.0.0"}

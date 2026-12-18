@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>heddle: a weaving draft engine</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>heddle</h1>
+    <p>A weaving draft engine. Pick a structure, click the draft grids to edit,
+       and export a WIF file any loom software can open.</p>
+  </header>
+
+  <main>
+    <section class="controls">
+      <label>Structure
+        <select id="pattern">
+          <option value="cellular-twill" selected>Cellular twill (rule 30)</option>
+          <option value="point-twill">Point twill (diamonds)</option>
+          <option value="twill">Twill</option>
+          <option value="satin">Satin</option>
+          <option value="plain-weave">Plain weave</option>
+          <option value="basket-weave">Basket weave</option>
+        </select>
+      </label>
+      <label>Ends <span id="ends-value"></span>
+        <input id="ends" type="range" min="16" max="128" step="4" value="64">
+      </label>
+      <label>Picks <span id="picks-value"></span>
+        <input id="picks" type="range" min="16" max="128" step="4" value="64">
+      </label>
+      <label>Shafts <span id="shafts-value"></span>
+        <input id="shafts" type="range" min="2" max="12" step="1" value="8">
+      </label>
+      <label>Cellular rule <span id="rule-value"></span>
+        <input id="rule" type="range" min="0" max="255" step="1" value="30">
+      </label>
+      <label>Seed <span id="seed-value"></span>
+        <input id="seed" type="range" min="1" max="99" step="1" value="7">
+      </label>
+      <label>Color order
+        <select id="color-order">
+          <option value="stripes" selected>Stripes</option>
+          <option value="fibonacci">Fibonacci stripes</option>
+          <option value="solid">Solid warp</option>
+        </select>
+      </label>
+      <div class="colors">
+        <label>Warp A <input id="warp-a" type="color" value="#1d3557"></label>
+        <label>Warp B <input id="warp-b" type="color" value="#e63946"></label>
+        <label>Weft <input id="weft" type="color" value="#f1faee"></label>
+      </div>
+      <div class="downloads">
+        <button id="download-wif">Download WIF</button>
+        <button id="download-svg">Download SVG</button>
+        <button id="download-png">Download PNG</button>
+      </div>
+      <div id="stats" class="stats"></div>
+    </section>
+
+    <section class="stage">
+      <figure>
+        <canvas id="cloth"></canvas>
+        <figcaption id="cloth-caption">drawdown (the cloth)</figcaption>
+      </figure>
+      <div class="grids">
+        <figure>
+          <canvas id="threading"></canvas>
+          <figcaption>threading (click to rethread an end)</figcaption>
+        </figure>
+        <figure>
+          <canvas id="tieup"></canvas>
+          <figcaption>tie-up (click to toggle a shaft)</figcaption>
+        </figure>
+        <figure>
+          <canvas id="treadling"></canvas>
+          <figcaption>treadling (click to change a pick)</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Zero dependencies, no build step. The browser imports the same engine
+       modules as the CLI and the test suite.</p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

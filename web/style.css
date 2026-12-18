@@ -1,0 +1,118 @@
+:root {
+  --bg: #14161c;
+  --panel: #1e212b;
+  --ink: #ece7dd;
+  --muted: #9a958a;
+  --accent: #e63946;
+  --line: #333847;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+header, main, footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+header { padding-top: 40px; }
+header h1 {
+  font-size: 56px;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+header p { color: var(--muted); max-width: 620px; line-height: 1.5; }
+
+main {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 32px;
+  padding-top: 16px;
+  padding-bottom: 32px;
+}
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; }
+}
+
+.controls {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-self: start;
+}
+.controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.controls select {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  font: inherit;
+}
+.controls input[type="range"] { accent-color: var(--accent); width: 100%; }
+.colors { display: flex; gap: 12px; }
+.colors input[type="color"] {
+  width: 44px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  padding: 2px;
+  cursor: pointer;
+}
+.downloads { display: flex; flex-direction: column; gap: 8px; }
+.downloads button {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 9px;
+  font: inherit;
+  cursor: pointer;
+}
+.downloads button:hover { border-color: var(--accent); color: var(--accent); }
+
+.stats { font-size: 14px; line-height: 1.6; color: var(--muted); }
+.stats strong { color: var(--ink); }
+.stats .warn { color: var(--accent); }
+
+.stage figure { margin: 0 0 20px; }
+.stage figcaption {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 6px;
+  font-style: italic;
+}
+.stage canvas {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+#cloth { width: 100%; }
+.grids {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.grids canvas { cursor: pointer; width: 100%; }
+
+footer { color: var(--muted); font-size: 14px; padding-bottom: 40px; }
