@@ -5,6 +5,22 @@
 
 import { drawdown } from "./draft.js";
 
+// Measurements come from a ruler, so they are positive and finite. Anything
+// else (zero wraps, a negative sett, NaN from a mistyped flag) would
+// otherwise flow through the arithmetic and print as a plausible-looking
+// recommendation instead of an error.
+function requirePositive(name, value) {
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new Error(`${name} must be a positive number, got ${value}`);
+  }
+}
+
+function requireNonNegative(name, value) {
+  if (!Number.isFinite(value) || value < 0) {
+    throw new Error(`${name} must be 0 or more, got ${value}`);
+  }
+}
+
 // A float is a run of consecutive cells where one thread rides on the
 // surface without interlacing. Long floats snag, pill, and wear first;
 // past about 5 ends or picks most weavers call a structure unstable for
@@ -72,6 +88,10 @@ export function yarnUsage(
   draft,
   { settPerCm = 8, picksPerCm = 8, crimpPct = 10, loomWasteCm = 60 } = {},
 ) {
+  requirePositive("settPerCm", settPerCm);
+  requirePositive("picksPerCm", picksPerCm);
+  requireNonNegative("crimpPct", crimpPct);
+  requireNonNegative("loomWasteCm", loomWasteCm);
   const ends = draft.threading.length;
   const picks = draft.treadling.length;
   const widthCm = ends / settPerCm;
@@ -121,6 +141,7 @@ const SETT_FACTORS = {
 };
 
 export function settFromWraps(wrapsPerCm, structure = "plain-weave") {
+  requirePositive("wrapsPerCm", wrapsPerCm);
   const factor = SETT_FACTORS[structure];
   if (factor === undefined) {
     throw new Error(

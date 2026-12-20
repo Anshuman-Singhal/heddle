@@ -106,6 +106,17 @@ test("sett scales wraps by structure", () => {
   assert.throws(() => settFromWraps(16, "chainmail"), /unknown structure/);
 });
 
+test("sett and yarn usage reject measurements that cannot be real", () => {
+  assert.throws(() => settFromWraps(0), /wrapsPerCm must be a positive number/);
+  assert.throws(() => settFromWraps(-3), /wrapsPerCm must be a positive number/);
+  assert.throws(() => settFromWraps(Number.NaN), /wrapsPerCm must be a positive number/);
+  const draft = plainWeave({ ends: 8, picks: 8 });
+  assert.throws(() => yarnUsage(draft, { settPerCm: 0 }), /settPerCm must be a positive number/);
+  assert.throws(() => yarnUsage(draft, { picksPerCm: -1 }), /picksPerCm must be a positive number/);
+  assert.throws(() => yarnUsage(draft, { crimpPct: -5 }), /crimpPct must be 0 or more/);
+  assert.throws(() => yarnUsage(draft, { loomWasteCm: Number.NaN }), /loomWasteCm must be 0 or more/);
+});
+
 test("fibonacci stripes use fibonacci widths", () => {
   const order = fibonacciStripes(["a", "b"], 12);
   assert.deepEqual(order, ["a", "b", "a", "a", "b", "b", "b", "a", "a", "a", "a", "a"]);
