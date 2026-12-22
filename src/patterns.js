@@ -73,7 +73,9 @@ export function twill({
   name,
 } = {}) {
   up = up ?? Math.max(1, Math.floor(shafts / 2));
-  if (up < 1 || up >= shafts) throw new Error(`twill up must be 1..${shafts - 1}, got ${up}`);
+  if (!Number.isInteger(up) || up < 1 || up >= shafts) {
+    throw new Error(`twill up must be an integer in 1..${shafts - 1}, got ${up}`);
+  }
   const tieUp = Array.from({ length: shafts }, (_, treadle) =>
     Array.from({ length: shafts }, (_, shaft) => {
       const offset = (shaft - treadle + shafts) % shafts;
@@ -101,8 +103,13 @@ const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
 // and the satin sheen disappears. That one number theory constraint is
 // the whole structure.
 export function satin({ shafts = 5, step = 2, ends = 50, picks = 50, warpColors, weftColors, name } = {}) {
-  if (shafts < 5) throw new Error(`satin needs at least 5 shafts, got ${shafts}`);
-  if (gcd(step, shafts) !== 1 || step === 1 || step === shafts - 1) {
+  if (!Number.isInteger(shafts) || shafts < 5) {
+    throw new Error(`satin needs at least 5 shafts, got ${shafts}`);
+  }
+  // A step outside 2..shafts-2 either never binds (negative step makes
+  // every binding index negative, so every shaft stays up) or reduces
+  // modulo shafts to 1 or shafts-1, which is the twill line below.
+  if (!Number.isInteger(step) || step < 2 || step > shafts - 2 || gcd(step, shafts) !== 1) {
     throw new Error(
       `satin step ${step} on ${shafts} shafts would form a twill line; ` +
         `step must be coprime with ${shafts} and not 1 or ${shafts - 1}`,
@@ -154,7 +161,9 @@ export function cellularTwill({
   weftColors,
   name,
 } = {}) {
-  if (rule < 0 || rule > 255) throw new Error(`cellular rule must be 0..255, got ${rule}`);
+  if (!Number.isInteger(rule) || rule < 0 || rule > 255) {
+    throw new Error(`cellular rule must be an integer in 0..255, got ${rule}`);
+  }
   // Seeded PRNG (mulberry32) so the initial row is reproducible.
   let state = seed >>> 0;
   const rand = () => {
@@ -190,7 +199,12 @@ export function cellularTwill({
 
 // Repeat a stripe sequence of [color, count] pairs to fill `length`.
 export function stripeOrder(stripes, length) {
-  const unit = stripes.flatMap(([color, count]) => Array(count).fill(color));
+  const unit = stripes.flatMap(([color, count]) => {
+    if (!Number.isInteger(count) || count < 1) {
+      throw new Error(`stripe count must be a positive integer, got ${count}`);
+    }
+    return Array(count).fill(color);
+  });
   if (unit.length === 0) throw new Error("stripeOrder needs at least one stripe");
   return repeat(unit, length);
 }
@@ -199,6 +213,9 @@ export function stripeOrder(stripes, length) {
 // The proportions look designed rather than random, which is why weavers
 // have used the sequence for color orders for decades.
 export function fibonacciStripes(colors, length) {
+  if (!colors || colors.length === 0) {
+    throw new Error("fibonacciStripes needs at least one color");
+  }
   const out = [];
   let a = 1;
   let b = 1;

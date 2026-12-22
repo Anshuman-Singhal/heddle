@@ -195,3 +195,14 @@ test("validation catches out-of-range shafts and treadles", () => {
   draft.threading[0] = 7;
   assert.throws(() => validateDraft(draft), /outside/);
 });
+
+test("pattern generators reject parameters that cannot make the named cloth", () => {
+  // A negative satin step used to leave every shaft up on most picks.
+  assert.throws(() => satin({ shafts: 5, step: -2 }), /twill line/);
+  // Step 6 on 5 shafts is step 1 modulo 5, also a twill line.
+  assert.throws(() => satin({ shafts: 5, step: 6 }), /twill line/);
+  assert.throws(() => twill({ shafts: 4, up: 1.5 }), /twill up/);
+  assert.throws(() => cellularTwill({ rule: 30.5 }), /cellular rule/);
+  assert.throws(() => stripeOrder([["red", 0]], 4), /stripe count/);
+  assert.throws(() => fibonacciStripes([], 4), /at least one color/);
+});
