@@ -15,7 +15,10 @@ const hexToRgb = (hex) => {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 const rgbToHex = ([r, g, b]) =>
-  "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+  "#" +
+  [r, g, b]
+    .map((v) => Math.min(255, Math.max(0, Math.round(v))).toString(16).padStart(2, "0"))
+    .join("");
 
 export function writeWif(draft) {
   const palette = [...new Set([...draft.warpColors, ...draft.weftColors])];
@@ -90,7 +93,7 @@ function parseSections(text) {
     }
     const eq = line.indexOf("=");
     if (current && eq > 0) {
-      sections[current][line.slice(0, eq).trim()] = line.slice(eq + 1).trim();
+      sections[current][line.slice(0, eq).trim().toUpperCase()] = line.slice(eq + 1).trim();
     }
   }
   return sections;
@@ -116,17 +119,28 @@ function expandIndexed(section, length, fallback) {
 export function parseWif(text, name = "imported draft") {
   const sections = parseSections(text);
   const weaving = sections["WEAVING"] ?? {};
-  const shafts = Number(weaving["Shafts"]);
-  const treadles = Number(weaving["Treadles"]);
-  const ends = Number(sections["WARP"]?.["Threads"]);
-  const picks = Number(sections["WEFT"]?.["Threads"]);
+  const shafts = Number(weaving["SHAFTS"]);
+  const treadles = Number(weaving["TREADLES"]);
+  const ends = Number(sections["WARP"]?.["THREADS"]);
+  const picks = Number(sections["WEFT"]?.["THREADS"]);
   if (!shafts || !treadles || !ends || !picks) {
     throw new Error("not a readable WIF: missing Shafts, Treadles, or thread counts");
   }
 
-  const palette = expandIndexed(sections["COLOR TABLE"], 256, null).map((value) =>
-    value ? rgbToHex(value.split(",").map(Number)) : null,
-  );
+  const rangeParts = (sections["COLOR PALETTE"]?.["RANGE"] ?? "0,255")
+    .split(",")
+    .map(Number);
+  const [rangeMin, rangeMax] =
+    rangeParts.length === 2 && rangeParts.every(Number.isFinite) && rangeParts[1] > rangeParts[0]
+      ? rangeParts
+      : [0, 255];
+  const scaleComponent = (v) => ((v - rangeMin) / (rangeMax - rangeMin)) * 255;
+  const palette = expandIndexed(sections["COLOR TABLE"], 256, null).map((value) => {
+    if (!value) return null;
+    const parts = value.split(",").map(Number);
+    if (parts.length !== 3 || !parts.every(Number.isFinite)) return null;
+    return rgbToHex(parts.map(scaleComponent));
+  });
   const colorAt = (value, fallback) => palette[Number(value) - 1] ?? fallback;
 
   const threading = expandIndexed(sections["THREADING"], ends, "1").map(

@@ -206,3 +206,43 @@ test("pattern generators reject parameters that cannot make the named cloth", ()
   assert.throws(() => stripeOrder([["red", 0]], 4), /stripe count/);
   assert.throws(() => fibonacciStripes([], 4), /at least one color/);
 });
+
+test("WIF parser accepts lowercase keys and scales colors by the palette range", () => {
+  // Section names were matched case-insensitively but keys were not, so
+  // shafts= failed where Shafts= worked. And a palette declared as
+  // Range=0,1000 stores components up to 1000; reading them as 0-255
+  // gave invalid hex like #3e81f400 for 1000,500,0.
+  const text = [
+    "[weaving]",
+    "shafts=2",
+    "treadles=2",
+    "[warp]",
+    "threads=2",
+    "[weft]",
+    "threads=2",
+    "[color palette]",
+    "entries=1",
+    "range=0,1000",
+    "[color table]",
+    "1=1000,500,0",
+    "[threading]",
+    "1=1",
+    "2=2",
+    "[tieup]",
+    "1=1",
+    "2=2",
+    "[treadling]",
+    "1=1",
+    "2=2",
+    "[warp colors]",
+    "1-2=1",
+    "[weft colors]",
+    "1-2=1",
+  ].join("\n");
+  const draft = parseWif(text);
+  assert.equal(draft.shafts, 2);
+  assert.deepEqual(draft.threading, [0, 1]);
+  // 1000 scales to 255 (ff), 500 to 128 (80), 0 stays 0.
+  assert.deepEqual(draft.warpColors, ["#ff8000", "#ff8000"]);
+  assert.deepEqual(draft.weftColors, ["#ff8000", "#ff8000"]);
+});
